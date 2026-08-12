@@ -14,7 +14,6 @@ import {
   Text,
 } from "@phoenix/components";
 import {
-  AgentExperimentalSettings,
   AgentObservabilitySettings,
   AgentSettingsForm,
   AgentSubagentsSettings,
@@ -22,7 +21,6 @@ import {
   SystemSettingsWarning,
 } from "@phoenix/components/agent";
 import { useAgentContext } from "@phoenix/contexts/AgentContext";
-import { useFeatureFlag } from "@phoenix/contexts/FeatureFlagsContext";
 import { usePreferencesContext } from "@phoenix/contexts/PreferencesContext";
 import { useIsAdminOrAuthDisabled } from "@phoenix/contexts/ViewerContext";
 import { useOwnedPreloadedQuery } from "@phoenix/hooks";
@@ -44,7 +42,6 @@ function shouldShowSubagentsSetting(agentBashDisabled: boolean): boolean {
 
 const ADMIN_SECTION_ID = "admin-settings";
 const PERSONAL_SECTION_ID = "personal-settings";
-const EXPERIMENTAL_SECTION_ID = "experimental-settings";
 
 const sectionPanelCSS = css`
   padding: var(--global-dimension-size-200);
@@ -240,9 +237,6 @@ export function SettingsAgentsPage() {
     queryRef: loaderData,
   });
   const isAdmin = useIsAdminOrAuthDisabled();
-  const isExperimentalSettingsEnabled = useFeatureFlag(
-    "agent-experimental-settings"
-  );
   return (
     <Flex direction="column" gap="size-200">
       <Card
@@ -278,19 +272,6 @@ export function SettingsAgentsPage() {
               </div>
             </DisclosurePanel>
           </Disclosure>
-          {isExperimentalSettingsEnabled ? (
-            <Disclosure id={EXPERIMENTAL_SECTION_ID}>
-              <AssistantSettingsSectionTrigger
-                title="Experimental settings"
-                description="Early assistant capabilities that may change."
-              />
-              <DisclosurePanel>
-                <div css={sectionPanelCSS}>
-                  <AgentExperimentalSettings />
-                </div>
-              </DisclosurePanel>
-            </Disclosure>
-          ) : null}
         </DisclosureGroup>
       </Card>
       <SettingsAgentSessionsCard query={query} />
