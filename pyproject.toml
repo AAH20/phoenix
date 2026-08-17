@@ -216,7 +216,7 @@ container = [
   "google-genai>=1.50.0 ; python_version >= '3.10'",
   "google-genai ; python_version < '3.10'",
   "prometheus-client",
-  "openai>=2.14.0",
+  "openai>=2.14.0,<3",  # openai 3 swapped httpx -> httpx2; see the [tool.uv] override note
   "azure-identity>=1.18.0",  # MSAL-backed in-memory token cache for ManagedIdentityCredential
   "aiohttp",  # used by azure-identity via azure.core.pipeline.transport
   # Note: when updating opentelemetry dependencies, all packages must use versions
@@ -448,8 +448,14 @@ exclude-newer-package = { arize-phoenix-client = "2099-12-31T00:00:00Z", arize-p
 # python-dotenv>=1.1.0). Override the over-restrictive pins so resolution
 # succeeds; phoenix uses litellm purely as a client library and does not
 # exercise the pinned-version code paths.
+# The `<3` cap is a deferred migration, not a compatibility workaround: openai 3.0
+# swapped its HTTP stack from `httpx` to `httpx2`, while phoenix is httpx-based
+# (`httpx[http2]` is a core dependency). Under openai 3 the `httpx.AsyncClient`
+# instances phoenix hands to `AsyncOpenAI` — the playground's `_HttpxClient` span
+# instrumentation, the ASGI-backed test fixtures — are the wrong client type. Lifting
+# the cap means porting those seams to httpx2. Same reason fastmcp-slim is capped <4.
 override-dependencies = [
-  "openai>=2.30.0",
+  "openai>=2.30.0,<3",
   "python-dotenv>=1.1.0",
 ]
 
