@@ -1,5 +1,6 @@
 import base64
 from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -108,6 +109,11 @@ class TestCustomProviderModels:
             def __init__(self, **kwargs: Any) -> None:
                 self.kwargs = kwargs
                 self.base_url = kwargs.get("base_url", "https://example.test/v1")
+                # Constructing a pydantic-ai OpenAI model eagerly touches one of these
+                # resource attributes to force the OpenAI SDK's deferred module imports,
+                # so a stub client has to expose both entry points to stay constructible.
+                self.responses = SimpleNamespace()
+                self.chat = SimpleNamespace(completions=SimpleNamespace())
 
         monkeypatch.setattr(openai, "AsyncOpenAI", DummyAsyncOpenAI)
 
